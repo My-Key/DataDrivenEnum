@@ -11,7 +11,7 @@ namespace DDEnum.Editor
 {
 	public abstract class DDEnumToggleButtonsAttributeDrawerBase<TDDEnumAsset, TType> :
 		OdinAttributeDrawer<EnumToggleButtonsAttribute, TType>, IDefinesGenericMenuItems
-		where TDDEnumAsset : DDEnumAssetBase<TDDEnumAsset>
+		where TDDEnumAsset : DDEnumAssetCommonBase<TDDEnumAsset>
 	{
 		private static readonly Color OBSOLETE_COLOR = new Color(1f,0.7f,0.7f);
 		
@@ -21,6 +21,12 @@ namespace DDEnum.Editor
 		
 		private bool m_hasSubset;
 		protected ValueResolver<IEnumerable<int>> m_subsetResolver;
+
+		protected DDEnumAssetCommonBase<TDDEnumAsset> EnumAssetInstance => DDEnumAssetCommonBase<TDDEnumAsset>.Instance;
+
+		protected IEnumerable<int> EnumAssetInstanceValidBits => EnumAssetInstance.ValidBits;
+
+		protected DDEnumAssetBase.Entry IndexToEntry(int index) => EnumAssetInstance.IndexToEntry(index);
 
 		private class ButtonContent
 		{
@@ -222,27 +228,34 @@ namespace DDEnum.Editor
 		{
 			base.Initialize();
 			
-			var instance = DDEnumAssetBase<TDDEnumAsset>.Instance;
-			var validBits = instance.ValidBits;
-			
 			m_buttonContentGroup = new ButtonContentGroup();
 			
-			CreateButtons(validBits, instance);
+			CreateButtons();
 			
 			var subset = Property.GetAttribute<SubsetAttribute>();
 			m_hasSubset = subset != null;
 			
 			if (subset != null)
-				m_subsetResolver = ValueResolver.Get<IEnumerable<int>>(Property, subset.Subset, DDEnumAssetBase<TDDEnumAsset>.Instance.ValidBits);
+				m_subsetResolver = ValueResolver.Get<IEnumerable<int>>(Property, subset.Subset, EnumAssetInstanceValidBits);
+			
+			Property.ValueEntry.OnChildValueChanged += ValueChanged;
+			Property.ValueEntry.OnValueChanged += ValueChanged;
 		}
 
-		private void CreateButtons(IEnumerable<int> validBits, TDDEnumAsset instance)
+		private void ValueChanged(int obj)
+		{
+			UpdateNames();
+		}
+
+		private void CreateButtons()
 		{
 			m_buttonContentGroup.Clear();
+			
+			var validBits = EnumAssetInstanceValidBits;
 
 			foreach (var validBit in validBits)
 			{
-				var entry = instance.IndexToEntry(validBit);
+				var entry = IndexToEntry(validBit);
 				var buttonContent = new ButtonContent(entry, validBit);
 				
 				m_buttonContentGroup.AddButton(buttonContent);
@@ -253,7 +266,6 @@ namespace DDEnum.Editor
 
 		private void UpdateNames()
 		{
-			var instance = DDEnumAssetBase<TDDEnumAsset>.Instance;
 			var validBits = GetBits();
 			var count = validBits.Count();
 
@@ -261,7 +273,7 @@ namespace DDEnum.Editor
 			
 			if (count != m_buttonContentGroup.ButtonsCount)
 			{
-				CreateButtons(validBits, instance);
+				CreateButtons();
 				needToRecalculateRows = true;
 			}
 			else
@@ -393,14 +405,14 @@ namespace DDEnum.Editor
 			if (m_hasSubset && !m_subsetResolver.HasError)
 				return m_subsetResolver.GetValue();
 			
-			return DDEnumAssetBase<TDDEnumAsset>.Instance.ValidBits;}
+			return EnumAssetInstanceValidBits;}
 
 		public void PopulateGenericMenu(InspectorProperty property, GenericMenu genericMenu)
 		{
-			genericMenu.AddItem(new GUIContent($"Edit {typeof(TDDEnumAsset)} asset"), false, OpenAsset);
+			genericMenu.AddItem(new GUIContent($"Edit {EnumAssetInstance.GetType()} asset"), false, OpenAsset);
 		}
 
-		private void OpenAsset() => DDEnumWindow.OpenAndSelect(DDEnumAssetBase<TDDEnumAsset>.Instance);
+		private void OpenAsset() => DDEnumWindow.OpenAndSelect(EnumAssetInstance);
 	}
 
 	[DrawerPriority(DrawerPriorityLevel.AttributePriority)]
@@ -431,6 +443,40 @@ namespace DDEnum.Editor
 		{
 			var valueEntrySmartValue = ValueEntry.SmartValue;
 			valueEntrySmartValue.Value ^= 1L << bitIndex;
+			ValueEntry.SmartValue = valueEntrySmartValue;
+		}
+	}
+	
+	[DrawerPriority(DrawerPriorityLevel.AttributePriority)]
+	public class DDEnumUnlimitedToggleButtonsAttributeDrawerValue<TDDEnumAsset, TValue> :
+		DDEnumToggleButtonsAttributeDrawerBase<TDDEnumAsset, TValue>
+		where TDDEnumAsset : DDEnumUnlimitedAssetBase<TDDEnumAsset>
+		where TValue : struct, IDDEnumUnlimitedValue<TDDEnumAsset, TValue>
+	{
+		protected override bool IsSelected(int bitIndex) => ValueEntry.SmartValue.Value == bitIndex;
+		
+		protected override void Select(int bitIndex)
+		{
+			var valueEntrySmartValue = ValueEntry.SmartValue;
+			valueEntrySmartValue.Value = bitIndex;
+			ValueEntry.SmartValue = valueEntrySmartValue;
+		}
+	}
+	
+
+	[DrawerPriority(DrawerPriorityLevel.AttributePriority)]
+	public class DDEnumUnlimitedToggleButtonsAttributeDrawerMask<TDDEnumAsset, TValue, TMask> : 
+		DDEnumToggleButtonsAttributeDrawerBase<TDDEnumAsset, TMask>
+		where TDDEnumAsset : DDEnumUnlimitedAssetBase<TDDEnumAsset>
+		where TValue : struct, IDDEnumUnlimitedValue<TDDEnumAsset, TValue>
+		where TMask : struct, IDDEnumUnlimitedMask<TDDEnumAsset, TValue, TMask>
+	{
+		protected override bool IsSelected(int bitIndex) => ValueEntry.SmartValue.Value[(uint)bitIndex];
+		
+		protected override void Select(int bitIndex)
+		{
+			var valueEntrySmartValue = ValueEntry.SmartValue;
+			valueEntrySmartValue.Value[(uint)bitIndex] = !valueEntrySmartValue.Value[(uint)bitIndex];
 			ValueEntry.SmartValue = valueEntrySmartValue;
 		}
 	}

@@ -11,9 +11,8 @@ using UnityEngine;
 
 namespace DDEnum.Editor
 {
-	public class IDDEnumValueDrawer<TDDEnumAsset, TValue> : OdinValueDrawer<TValue>
-		where TDDEnumAsset : DDEnumAssetBase<TDDEnumAsset>
-		where TValue : struct, IDDEnumValue<TDDEnumAsset, TValue>
+	public abstract class IDDEnumValueDrawerBase<TDDEnumAsset, TType> : OdinValueDrawer<TType>
+		where TDDEnumAsset : DDEnumAssetCommonBase<TDDEnumAsset>
 	{
 		private GUIContent m_buttonContent = new GUIContent();
 		private string m_selectedValue = "";
@@ -31,23 +30,33 @@ namespace DDEnum.Editor
 			m_hasSubset = subset != null;
 			
 			if (subset != null)
-				m_subsetResolver = ValueResolver.Get<IEnumerable<int>>(Property, subset.Subset, DDEnumAssetBase<TDDEnumAsset>.Instance.ValidBits);
+				m_subsetResolver = ValueResolver.Get<IEnumerable<int>>(Property, subset.Subset, DDEnumAssetCommonBase<TDDEnumAsset>.Instance.ValidBits);
+			
+			Property.ValueEntry.OnChildValueChanged += ValueChanged;
+			Property.ValueEntry.OnValueChanged += ValueChanged;
+		}
+
+		private void ValueChanged(int obj)
+		{
+			UpdateButtonText();
 		}
 
 		private void UpdateButtonText()
 		{
-			var currentValue = ValueEntry.SmartValue.Value;
+			var currentValue = GetValue();
 			
 			m_selectedValue = GetMenuItemName(currentValue);
 			
 			UpdateButtonContent();
 		}
 
+		protected abstract int GetValue();
+
 		private void UpdateButtonContent()
 		{
 			m_buttonContent.text = m_selectedValue;
 
-			var entry = DDEnumAssetBase<TDDEnumAsset>.Instance.IndexToEntry(ValueEntry.SmartValue.Value);
+			var entry = DDEnumAssetCommonBase<TDDEnumAsset>.Instance.IndexToEntry(GetValue());
 			
 			m_buttonContent.tooltip = entry.Message;
 			
@@ -77,7 +86,7 @@ namespace DDEnum.Editor
 				? new DDEnumSelector<TDDEnumAsset>(false, m_subsetResolver.GetValue())
 				: new DDEnumSelector<TDDEnumAsset>(false);
 			
-			selector.SetSelection(ValueEntry.SmartValue.Value);
+			selector.SetSelection(GetValue());
 			selector.ShowInPopup(rect);
 
 			selector.SelectionChanged += x =>
@@ -93,9 +102,7 @@ namespace DDEnum.Editor
 
 					UpdateButtonContent();
 					
-					var smartValue = ValueEntry.SmartValue;
-					smartValue.Value = value;
-					ValueEntry.SmartValue = smartValue;
+					SetValue(value);
 
 					ValueEntry.ApplyChanges();
 				});
@@ -104,6 +111,38 @@ namespace DDEnum.Editor
 			return selector;
 		}
 
-		private string GetMenuItemName(int index) => DDEnumAssetBase<TDDEnumAsset>.Instance.IndexToName(index);
+		protected abstract void SetValue(int value);
+		
+
+		private string GetMenuItemName(int index) => DDEnumAssetCommonBase<TDDEnumAsset>.Instance.IndexToName(index);
+	}
+
+	public class IDDEnumValueDrawer<TDDEnumAsset, TValue> : IDDEnumValueDrawerBase<TDDEnumAsset, TValue>
+		where TDDEnumAsset : DDEnumAssetBase<TDDEnumAsset>
+		where TValue : struct, IDDEnumValue<TDDEnumAsset, TValue>
+	{
+		protected override int GetValue() => ValueEntry.SmartValue.Value;
+
+		protected override void SetValue(int value)
+		{
+			var smartValue = ValueEntry.SmartValue;
+			smartValue.Value = value;
+			ValueEntry.SmartValue = smartValue;
+		}
+	}
+	
+
+	public class IDDEnumUnlimitedValueDrawer<TDDEnumAsset, TValue> : IDDEnumValueDrawerBase<TDDEnumAsset, TValue>
+		where TDDEnumAsset : DDEnumUnlimitedAssetBase<TDDEnumAsset>
+		where TValue : struct, IDDEnumUnlimitedValue<TDDEnumAsset, TValue>
+	{
+		protected override int GetValue() => ValueEntry.SmartValue.Value;
+
+		protected override void SetValue(int value)
+		{
+			var smartValue = ValueEntry.SmartValue;
+			smartValue.Value = value;
+			ValueEntry.SmartValue = smartValue;
+		}
 	}
 }

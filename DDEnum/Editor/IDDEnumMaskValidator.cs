@@ -20,7 +20,7 @@ namespace DDEnum.Editor
 			{
 				var bitIndexes = new List<int>();
 
-				for (int i = 0; i < DDEnumAssetBase<TDDEnumAsset>.MAX_LENGTH; i++)
+				for (int i = 0; i < DDEnumAssetBase<TDDEnumAsset>.Instance.Length; i++)
 				{
 					if ((extraBits & (1L << i)) != 0L)
 						bitIndexes.Add(i);
@@ -37,7 +37,7 @@ namespace DDEnum.Editor
 			{
 				var obsoleteIndexes = new List<int>();
 
-				for (int i = 0; i < DDEnumAssetBase<TDDEnumAsset>.MAX_LENGTH; i++)
+				for (int i = 0; i < DDEnumAssetBase<TDDEnumAsset>.Instance.Length; i++)
 				{
 					if ((obsoleteBits & (1L << i)) != 0L) 
 						obsoleteIndexes.Add(i);
