@@ -37,7 +37,7 @@ Defined values will be visible in dropdowns. `IDDEnumValue` behaves like enum an
 
 ## `Subset` attribute
 
-`IDDEnumValue` and `IDDEnumMask` supports `Subset` attribute to limit displayed options to set defined by `IDDEnumMask`
+`IDDEnumValue` and `IDDEnumMask` supports `Subset` attribute to limit displayed options to set defined by `IEnumerable<int>` (`IDDEnumMask` will also work)
 
 ![](Images/EnumToggleButtons.PNG)
 
