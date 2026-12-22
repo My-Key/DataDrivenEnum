@@ -35,6 +35,10 @@ Defined values will be visible in dropdowns. `IDDEnumValue` behaves like enum an
 
 `IDDEnumValue` and `IDDEnumMask` supports `EnumToggleButtons` attribute to display as a list of buttons. Buttons are grouped by path in value name, for example `Group/ValueInGroup` and `Group/ValueWithIcon` will be displayed as a separate group, indented and with a title, as seen in the picture bellow. Creating or renaming group will not be updated immediately in inspector, in such case select different object and select original to recreate inspector.
 
+## `Subset` attribute
+
+`IDDEnumValue` and `IDDEnumMask` supports `Subset` attribute to limit displayed options to set defined by `IDDEnumMask`
+
 ![](Images/EnumToggleButtons.PNG)
 
 ## `IDDEnumMask` extension methods
