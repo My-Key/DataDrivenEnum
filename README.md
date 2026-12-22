@@ -132,65 +132,65 @@ There is `Unlimited` variant of enum that uses `SerializedBitArray` to store mas
 
 public class TestEnumUnlimitedAsset : DDEnumUnlimitedAssetBase<TestEnumUnlimitedAsset> { }
 	
-	[Serializable]
-	public struct TestEnumUnlimitedMask :
-		IDDEnumUnlimitedMask<TestEnumUnlimitedAsset, TestEnumUnlimitedValue, TestEnumUnlimitedMask>, 
-		IEquatable<TestEnumUnlimitedMask>
+[Serializable]
+public struct TestEnumUnlimitedMask :
+	IDDEnumUnlimitedMask<TestEnumUnlimitedAsset, TestEnumUnlimitedValue, TestEnumUnlimitedMask>, 
+	IEquatable<TestEnumUnlimitedMask>
+{
+	[SerializeField] private SerializedBitArray m_value;
+	
+	public SerializedBitArray Value
 	{
-		[SerializeField] private SerializedBitArray m_value;
-		
-		public SerializedBitArray Value
+		get
 		{
-			get
-			{
-				if (m_value.Capacity == 0)
-					m_value = new SerializedBitArray((uint)TestEnumUnlimitedAsset.Instance.Length);
-				
-				return m_value;
-			}
-			set => m_value = value;
+			if (m_value.Capacity == 0)
+				m_value = new SerializedBitArray((uint)TestEnumUnlimitedAsset.Instance.Length);
+			
+			return m_value;
 		}
-
-		public IEnumerator<TestEnumUnlimitedValue> GetValueEnumerator() => this.GetValuesEnumerator();
-
-		public bool Equals(IDDEnumUnlimitedMask<TestEnumUnlimitedAsset, TestEnumUnlimitedValue, TestEnumUnlimitedMask> other)
-			=> other != null && other.Value == m_value;
-
-		public bool Equals(TestEnumUnlimitedMask other)
-		{
-			return m_value == other.m_value;
-		}
-
-		public IEnumerator<int> GetEnumerator() => this.GetValuesIntEnumerator();
-
-		IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-
-		public override bool Equals(object obj) => obj is TestEnumMask other && Equals(other);
-
-		public override int GetHashCode() => m_value.GetHashCode();
+		set => m_value = value;
 	}
 
-	[Serializable]
-	public struct TestEnumUnlimitedValue : IDDEnumUnlimitedValue<TestEnumUnlimitedAsset, TestEnumUnlimitedValue>, 
-		IEquatable<TestEnumUnlimitedValue>
+	public IEnumerator<TestEnumUnlimitedValue> GetValueEnumerator() => this.GetValuesEnumerator();
+
+	public bool Equals(IDDEnumUnlimitedMask<TestEnumUnlimitedAsset, TestEnumUnlimitedValue, TestEnumUnlimitedMask> other)
+		=> other != null && other.Value == m_value;
+
+	public bool Equals(TestEnumUnlimitedMask other)
 	{
-		[SerializeField] private int m_value;
-
-		public int Value
-		{
-			get => m_value;
-			set => m_value = value;
-		}
-
-		public bool Equals(TestEnumUnlimitedValue other) => m_value == other.m_value;
-
-		public bool Equals(IDDEnumUnlimitedValue<TestEnumUnlimitedAsset, TestEnumUnlimitedValue> other) =>
-			other != null && m_value == other.Value;
-
-		public override bool Equals(object obj) => obj is TestEnumUnlimitedValue other && Equals(other);
-
-		public override int GetHashCode() => m_value;
+		return m_value == other.m_value;
 	}
+
+	public IEnumerator<int> GetEnumerator() => this.GetValuesIntEnumerator();
+
+	IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+	public override bool Equals(object obj) => obj is TestEnumMask other && Equals(other);
+
+	public override int GetHashCode() => m_value.GetHashCode();
+}
+
+[Serializable]
+public struct TestEnumUnlimitedValue : IDDEnumUnlimitedValue<TestEnumUnlimitedAsset, TestEnumUnlimitedValue>, 
+	IEquatable<TestEnumUnlimitedValue>
+{
+	[SerializeField] private int m_value;
+
+	public int Value
+	{
+		get => m_value;
+		set => m_value = value;
+	}
+
+	public bool Equals(TestEnumUnlimitedValue other) => m_value == other.m_value;
+
+	public bool Equals(IDDEnumUnlimitedValue<TestEnumUnlimitedAsset, TestEnumUnlimitedValue> other) =>
+		other != null && m_value == other.Value;
+
+	public override bool Equals(object obj) => obj is TestEnumUnlimitedValue other && Equals(other);
+
+	public override int GetHashCode() => m_value;
+}
 
 
 ```
