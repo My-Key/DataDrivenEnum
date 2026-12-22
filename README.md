@@ -10,7 +10,7 @@ Put `DDEnum` folder into Unity project
 
 ## Usage
 
-You need to create class that inherits frim `DDEnumAssetBase` and 2 structs that inherit from `IDDEnumMask` and `IDDEnumValue`.
+You need to create class that inherits from `DDEnumAssetBase` and 2 structs that inherit from `IDDEnumMask` and `IDDEnumValue`.
 
 Then you need to create new scriptable object asset, where values will be defined, by opening `Tools/Data Driven Enums` and then clicking `Create DDEnum asset` button. This asset will be automatically added to Preloaded Assets in `PlayerSettings`. You can defne up to 64 values.
 
@@ -116,6 +116,79 @@ public struct TestEnumValue : IDDEnumValue<TestEnumAsset, TestEnumValue>, IEquat
 
 	public override int GetHashCode() => m_value;
 }
+
+
+```
+
+## Unlimited variant
+
+There is `Unlimited` variant of enum that uses `SerializedBitArray` to store masks. Should behave the same as normal but allows to have unlimited amount of values with bigger memory footprint the more multiples of 64 values you add and a bit worse performance. You need to use different base class `DDEnumUnlimitedAssetBase` and interfaces `IDDEnumUnlimitedMask` and `IDDEnumUnlimitedValue`.
+
+## Example
+
+``` cs
+
+public class TestEnumUnlimitedAsset : DDEnumUnlimitedAssetBase<TestEnumUnlimitedAsset> { }
+	
+	[Serializable]
+	public struct TestEnumUnlimitedMask :
+		IDDEnumUnlimitedMask<TestEnumUnlimitedAsset, TestEnumUnlimitedValue, TestEnumUnlimitedMask>, 
+		IEquatable<TestEnumUnlimitedMask>
+	{
+		[SerializeField] private SerializedBitArray m_value;
+		
+		public SerializedBitArray Value
+		{
+			get
+			{
+				if (m_value.Capacity == 0)
+					m_value = new SerializedBitArray((uint)TestEnumUnlimitedAsset.Instance.Length);
+				
+				return m_value;
+			}
+			set => m_value = value;
+		}
+
+		public IEnumerator<TestEnumUnlimitedValue> GetValueEnumerator() => this.GetValuesEnumerator();
+
+		public bool Equals(IDDEnumUnlimitedMask<TestEnumUnlimitedAsset, TestEnumUnlimitedValue, TestEnumUnlimitedMask> other)
+			=> other != null && other.Value == m_value;
+
+		public bool Equals(TestEnumUnlimitedMask other)
+		{
+			return m_value == other.m_value;
+		}
+
+		public IEnumerator<int> GetEnumerator() => this.GetValuesIntEnumerator();
+
+		IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+		public override bool Equals(object obj) => obj is TestEnumMask other && Equals(other);
+
+		public override int GetHashCode() => m_value.GetHashCode();
+	}
+
+	[Serializable]
+	public struct TestEnumUnlimitedValue : IDDEnumUnlimitedValue<TestEnumUnlimitedAsset, TestEnumUnlimitedValue>, 
+		IEquatable<TestEnumUnlimitedValue>
+	{
+		[SerializeField] private int m_value;
+
+		public int Value
+		{
+			get => m_value;
+			set => m_value = value;
+		}
+
+		public bool Equals(TestEnumUnlimitedValue other) => m_value == other.m_value;
+
+		public bool Equals(IDDEnumUnlimitedValue<TestEnumUnlimitedAsset, TestEnumUnlimitedValue> other) =>
+			other != null && m_value == other.Value;
+
+		public override bool Equals(object obj) => obj is TestEnumUnlimitedValue other && Equals(other);
+
+		public override int GetHashCode() => m_value;
+	}
 
 
 ```
