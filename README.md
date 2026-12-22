@@ -4,6 +4,8 @@ This project adds system for creating enums that can be modified by editing scri
 
 ![](Images/MaskDropdown.png)
 
+## Update: added [Unlimited](#unlimited-variant) variant
+
 ## Instalation
 
 Put `DDEnum` folder into Unity project
